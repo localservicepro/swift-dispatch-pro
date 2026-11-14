@@ -243,17 +243,19 @@ export function MultiStepOrderForm({ onOrderCreated, onClose }: MultiStepOrderFo
         });
       }
 
-      // Auto-sync new order to the active monthly tab in Google Sheets
+      // Auto-sync new order to the active monthly tab in Google Sheets.
+      // Fired in the background on purpose: never awaited, so the form closes
+      // and the success toast shows as soon as the order insert succeeds.
       if (result.orderId) {
-        syncSingleOrderToSheets(result.orderId).then(r => {
-          if (r.success) console.log(`[Google Sheets] Auto sync-single after order creation`);
-        });
+        syncSingleOrderToSheets(result.orderId).catch(err =>
+          console.error('[Google Sheets] Background sync-single failed:', err)
+        );
       } else if (result.orders && result.orders.length > 0) {
-        // Split orders: sync each one
+        // Split orders: sync each one in the background
         result.orders.forEach((order: any) => {
-          syncSingleOrderToSheets(order.id).then(r => {
-            if (r.success) console.log(`[Google Sheets] Auto sync-single for split order ${order.id}`);
-          });
+          syncSingleOrderToSheets(order.id).catch(err =>
+            console.error('[Google Sheets] Background sync-single failed:', err)
+          );
         });
       }
 
