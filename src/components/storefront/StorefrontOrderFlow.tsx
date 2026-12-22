@@ -85,10 +85,14 @@ export function StorefrontOrderFlow({ customer, accountNumber, cart, onBack }: S
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const { data } = await supabase
-          .from("payment_settings")
-          .select("fuel_surcharge, delivery_markup_value, delivery_markup_type")
-          .single();
+        // Public storefront: payment_settings is not readable without sign-in
+        // (it holds Stripe keys), so only the pricing values come back here.
+        const { data: raw } = await supabase.rpc("get_public_pricing_settings");
+        const data = raw as {
+          fuel_surcharge?: number | null;
+          delivery_markup_value?: number | null;
+          delivery_markup_type?: string | null;
+        } | null;
         if (data?.fuel_surcharge != null) setFuelSurcharge(Number(data.fuel_surcharge) || 0);
         if (data?.delivery_markup_value != null) setDeliveryMarkupValue(Number(data.delivery_markup_value) || 0);
         if (data?.delivery_markup_type) setDeliveryMarkupType(String(data.delivery_markup_type));

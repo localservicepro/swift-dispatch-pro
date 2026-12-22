@@ -2905,6 +2905,10 @@ export type Database = {
           total_quantity: number
         }[]
       }
+      get_public_pricing_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_stripe_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       get_truck_display_info: {
         Args: { truck_type_param: Database["public"]["Enums"]["truck_type"] }
